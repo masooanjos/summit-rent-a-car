@@ -187,21 +187,21 @@ if (!rate_ok('ip|' . $ip, RATE_IP_MAX, RATE_IP_WINDOW)
 // ---------- 5. Envio ----------
 $links = '';
 foreach ($books as $b) {
-    $links .= '• ' . $b['title'] . "\n  " . SITE_URL . '/assets/ebooks/' . rawurlencode($b['file']) . "\n\n";
+    $links .= $b['title'] . "\n" . SITE_URL . '/assets/ebooks/' . rawurlencode($b['file']) . "\n\n";
 }
 
 if ($idioma === 'en') {
     $subject = 'Your Summit Rent a Car ebooks';
-    $body = "Hi, {$nome}!\n\nHere are the ebooks you asked for. Just open the links below to download them:\n\n"
+    $body = "Hi " . explode(' ', $nome)[0] . ",\n\nThanks for your interest. Here is what you asked for:\n\n"
         . $links
-        . "Need a car in Orlando? Talk to us on WhatsApp: https://wa.me/16893278539\n\n"
-        . "Summit Rent a Car\n" . SITE_URL . "\n";
+        . "If you are going to rent a car in Orlando, send us a message on WhatsApp: https://wa.me/16893278539\n\n"
+        . "Have a great trip,\nSummit Rent a Car team\n" . SITE_URL . "\n";
 } else {
     $subject = 'Seus ebooks da Summit Rent a Car';
-    $body = "Olá, {$nome}!\n\nAqui estão os ebooks que você pediu. É só abrir os links abaixo para baixar:\n\n"
+    $body = "Oi, " . explode(' ', $nome)[0] . ",\n\nObrigado pelo interesse. Segue o que você pediu:\n\n"
         . $links
-        . "Vai precisar de carro em Orlando? Fale com a gente no WhatsApp: https://wa.me/16893278539\n\n"
-        . "Summit Rent a Car\n" . SITE_URL . "\n";
+        . "Se for alugar carro em Orlando, chama a gente no WhatsApp: https://wa.me/16893278539\n\n"
+        . "Boa viagem!\nEquipe Summit Rent a Car\n" . SITE_URL . "\n";
 }
 
 $sent = send_mail($email, $subject, $body, '', email_ebook_client($idioma, $nome, array_values($books)));
