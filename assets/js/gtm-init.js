@@ -5,15 +5,6 @@
  * Carregado com defer no <head>, antes dos demais scripts da página.
  */
 
-// Ativa folhas de estilo carregadas de forma assíncrona (sem onload inline, respeitando a CSP)
-(function (d) {
-  d.querySelectorAll('link[data-async-css]').forEach(function (link) {
-    function enable() { link.media = 'all'; }
-    if (link.sheet) enable();
-    else link.addEventListener('load', enable, { once: true });
-  });
-})(document);
-
 // Consent Mode: tudo negado por padrão até o aceite no banner
 window.dataLayer = window.dataLayer || [];
 function gtag() { dataLayer.push(arguments); }

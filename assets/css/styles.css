@@ -424,7 +424,7 @@ p{margin:0 0 1em}
   .footer h3,.footer h4{font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro-claro);margin:0 0 14px;display:flex;align-items:center;gap:8px}
   .footer h3::before,.footer h4::before{content:"✦";color:var(--laranja);font-size:.8em}
   .footer__links{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-  .footer__links a{display:flex;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:.86rem;color:rgba(255,255,255,.88);transition:all .15s ease}
+  .footer__links a{display:flex;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:.86rem;color:rgba(255,255,255,.88);transition:background .15s ease,border-color .15s ease,color .15s ease}
   .footer__links a:hover,.footer__links a:active{background:rgba(217,169,64,.14);border-color:rgba(217,169,64,.4);color:#fff}
   .footer__contact-box{background:rgba(255,255,255,.03);border:1px solid rgba(217,169,64,.25);border-radius:16px;padding:18px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
   .footer__contact-box h3,.footer__contact-box h4{margin-bottom:12px}
