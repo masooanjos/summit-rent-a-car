@@ -4,19 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Consent Mode v2 + Google Tag Manager (arquivo externo por causa da CSP) -->
-  <script src="assets/js/gtm-init.js?v=20261128"></script>
   <title>Política de Privacidade | Summit Rent a Car</title>
   <meta name="description"
     content="Política de Privacidade da Summit Rent a Car: como coletamos, usamos e protegemos os seus dados pessoais, de acordo com a LGPD.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#1f218c">
   <link rel="icon" href="assets/img/logo-summit.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261128">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fraunces-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261203">
+  <!-- Consent Mode v2 + Google Tag Manager (arquivo externo por causa da CSP) -->
+  <script src="assets/js/gtm-init.js?v=20261202" defer></script>
+  <script src="assets/js/i18n.js?v=20261202" defer></script>
+  <script src="assets/js/main.min.js?v=20261202" defer></script>
 </head>
 
 <body>
@@ -25,7 +25,9 @@
     <div class="header__progress" id="headerProgress" aria-hidden="true"></div>
     <div class="container header__row">
       <a class="header__logo" href="index.html" aria-label="Summit Rent a Car - início">
-        <img src="assets/img/logo-summit.webp" alt="Logo Summit Rent a Car" width="640" height="140">
+        <img src="assets/img/logo-summit-180w.webp"
+          srcset="assets/img/logo-summit-180w.webp 1x, assets/img/logo-summit-360w.webp 2x, assets/img/logo-summit.webp 3x"
+          alt="Logo Summit Rent a Car" width="174" height="38">
       </a>
       <div class="lang" role="group" aria-label="Idioma / Language">
         <button type="button" class="lang__btn" data-lang="pt" aria-pressed="true" aria-label="Português">
@@ -171,9 +173,6 @@
         style="color:var(--azul);border-color:var(--linha)" data-i18n="consent_reject">Recusar</button>
     </div>
   </div>
-
-  <script src="assets/js/i18n.js?v=20261128"></script>
-  <script src="assets/js/main.js?v=20261128"></script>
 </body>
 
 </html>

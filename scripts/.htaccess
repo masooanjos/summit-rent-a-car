@@ -1,0 +1,2 @@
+# Scripts de build locais: bloquear acesso público caso enviados ao servidor
+Require all denied

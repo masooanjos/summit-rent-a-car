@@ -229,12 +229,16 @@
     fleetEl.innerHTML = "";
     fleet.forEach(function (c) {
       var name = lang() === "en" ? c.catEn : c.cat;
+      var base = c.img.replace(/\.webp$/, "");
       var art = document.createElement("article");
       art.className = "car reveal in" + (c.hl ? " car--hl" : "");
       art.innerHTML =
         '<div class="car__media">' +
         '<span class="car__tag">' + pick(c, "tag") + "</span>" +
-        '<img src="assets/img/' + c.img + '" alt="' + name + ' - Summit Rent a Car Orlando" width="800" height="530" loading="lazy" decoding="async">' +
+        '<img src="assets/img/' + base + '-800w.webp" ' +
+        'srcset="assets/img/' + base + '-480w.webp 480w, assets/img/' + base + '-800w.webp 800w, assets/img/' + base + '-1200w.webp 1200w" ' +
+        'sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 960px) calc(50vw - 32px), 368px" ' +
+        'alt="' + name + ' - Summit Rent a Car Orlando" width="800" height="530" loading="lazy" decoding="async">' +
         "</div>" +
         '<div class="car__body">' +
         "<h3>" + name + "</h3>" +
@@ -635,26 +639,31 @@
   var headerEl = document.querySelector(".header");
   var backToTopBtn = document.getElementById("backToTop");
   var headerProgress = document.getElementById("headerProgress");
+  var maxScroll = 0;
+  var wasScrolled = false;
+  var wasBackVisible = false;
+  var lastProgress = -1;
+
+  function refreshMaxScroll() {
+    maxScroll = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight);
+  }
 
   function updateScrollState() {
-    var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-    if (headerEl) {
-      if (scrollY > 8) {
-        headerEl.classList.add("is-scrolled");
-      } else {
-        headerEl.classList.remove("is-scrolled");
-      }
+    var scrollY = window.scrollY || window.pageYOffset || 0;
+    var scrolled = scrollY > 8;
+    var showBack = scrollY > 350;
+    var p = maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
+
+    if (headerEl && scrolled !== wasScrolled) {
+      wasScrolled = scrolled;
+      headerEl.classList.toggle("is-scrolled", scrolled);
     }
-    if (backToTopBtn) {
-      if (scrollY > 350) {
-        backToTopBtn.classList.add("is-visible");
-      } else {
-        backToTopBtn.classList.remove("is-visible");
-      }
+    if (backToTopBtn && showBack !== wasBackVisible) {
+      wasBackVisible = showBack;
+      backToTopBtn.classList.toggle("is-visible", showBack);
     }
-    if (headerProgress) {
-      var docHeight = (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight;
-      var p = docHeight > 0 ? Math.min(Math.max(scrollY / docHeight, 0), 1) : 0;
+    if (headerProgress && p !== lastProgress) {
+      lastProgress = p;
       headerProgress.style.transform = "scaleX(" + p + ")";
     }
   }
@@ -663,16 +672,31 @@
   function onScroll() {
     if (!scrollTicking) {
       window.requestAnimationFrame(function () {
-        updateScrollState();
         scrollTicking = false;
+        updateScrollState();
       });
       scrollTicking = true;
     }
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
-  updateScrollState();
+  if ("ResizeObserver" in window && document.body) {
+    new ResizeObserver(function () {
+      refreshMaxScroll();
+      updateScrollState();
+    }).observe(document.body);
+  } else {
+    window.addEventListener("resize", function () {
+      window.requestAnimationFrame(function () {
+        refreshMaxScroll();
+        updateScrollState();
+      });
+    }, { passive: true });
+    window.requestAnimationFrame(function () {
+      refreshMaxScroll();
+      updateScrollState();
+    });
+  }
 
   if (backToTopBtn) {
     backToTopBtn.addEventListener("click", function (e) {
@@ -709,10 +733,12 @@
     var w = 0, h = 0, stars = [], shot = null, nextShot = 0, visible = false, raf = 0;
     var sparks = [], nextBurst = 0, burstColors = ["255,215,94", "255,143,196", "255,255,255", "190,160,255"];
 
-    function resize() {
+    function resize(entries) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var nw = host.clientWidth, nh = host.clientHeight;
-      if (nw === w && nh === h) return;
+      var box = entries && entries[0] && entries[0].borderBoxSize && entries[0].borderBoxSize[0];
+      var nw = Math.round(box ? box.inlineSize : host.clientWidth);
+      var nh = Math.round(box ? box.blockSize : host.clientHeight);
+      if (!nw || !nh || (nw === w && nh === h)) return;
       w = nw; h = nh;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -787,24 +813,44 @@
       ctx.globalAlpha = 1;
     }
 
+    var lastDraw = 0;
     function loop(t) {
-      draw(t);
+      if (shot || sparks.length || t - lastDraw >= 32) {
+        lastDraw = t;
+        draw(t);
+      }
       raf = visible ? window.requestAnimationFrame(loop) : 0;
     }
 
-    resize();
-    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(host);
-    else window.addEventListener("resize", resize);
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(resize).observe(host);
+    } else {
+      window.requestAnimationFrame(function () { resize(); });
+      window.addEventListener("resize", function () { resize(); }, { passive: true });
+    }
 
     if (reduceMotion || !("IntersectionObserver" in window)) return;
+    var animReady = false;
+    function enableAnim() {
+      if (animReady) return;
+      animReady = true;
+      if (visible && !raf) raf = window.requestAnimationFrame(loop);
+    }
+    if (document.readyState === "complete") window.setTimeout(enableAnim, 1200);
+    else window.addEventListener("load", function () { window.setTimeout(enableAnim, 1200); }, { once: true });
+
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
-      if (visible && !raf) raf = window.requestAnimationFrame(loop);
+      if (visible && animReady && !raf) raf = window.requestAnimationFrame(loop);
     }).observe(host);
   }
 
   if (window.requestAnimationFrame) {
-    document.querySelectorAll("[data-sky]").forEach(initSky);
+    var startSkies = function () {
+      document.querySelectorAll("[data-sky]").forEach(initSky);
+    };
+    if ("requestIdleCallback" in window) window.requestIdleCallback(startSkies, { timeout: 600 });
+    else window.setTimeout(startSkies, 120);
   }
 
 })();
