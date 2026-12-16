@@ -541,14 +541,33 @@
   var form = document.getElementById("leadForm");
   var pickUp = document.getElementById("f-retirada");
   var dropOff = document.getElementById("f-devolucao");
+  function syncDateWrap(inp) {
+    var wrap = inp && inp.parentElement;
+    if (wrap && wrap.classList.contains("date-wrap")) {
+      wrap.classList.toggle("has-value", Boolean(inp.value));
+    }
+  }
   if (pickUp && dropOff) {
     var now = new Date();
     var today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     pickUp.min = today;
     dropOff.min = today;
+    [pickUp, dropOff].forEach(function (inp) {
+      syncDateWrap(inp);
+      inp.addEventListener("input", function () { syncDateWrap(inp); });
+      inp.addEventListener("change", function () { syncDateWrap(inp); });
+      inp.addEventListener("blur", function () { syncDateWrap(inp); });
+    });
+    window.addEventListener("pageshow", function () {
+      syncDateWrap(pickUp);
+      syncDateWrap(dropOff);
+    });
     pickUp.addEventListener("change", function () {
       dropOff.min = pickUp.value || today;
-      if (dropOff.value && dropOff.value < pickUp.value) dropOff.value = "";
+      if (dropOff.value && dropOff.value < pickUp.value) {
+        dropOff.value = "";
+        syncDateWrap(dropOff);
+      }
     });
   }
   if (form) {
